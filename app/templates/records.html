@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance Records | VisionAI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">
+            <i class="fas fa-shield-halved"></i>
+            <span>VisionAI Attendance</span>
+        </div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/register">Register</a>
+            <a href="/logs">Logs</a>
+            <a href="/records" class="active">Records</a>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 1200px;">
+        <header style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem; font-weight: 800;">Student Attendance Records</h1>
+            <p style="color: var(--text-muted);">Manage students and view individual punch histories.</p>
+        </header>
+
+        <div class="glass-card">
+            <div style="margin-bottom: 2rem;">
+                <div style="position: relative;">
+                    <i class="fas fa-search" style="position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                    <input type="text" id="student-search" placeholder="Search students by name or ID..." style="width: 100%; padding: 1rem 1rem 1rem 3.5rem; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 1rem; color: #fff; outline:none;">
+                </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: separate; border-spacing: 0 0.75rem;">
+                    <thead>
+                        <tr style="text-align: left; color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">
+                            <th style="padding: 1rem;">Student Name</th>
+                            <th style="padding: 1rem;">ID / Roll No</th>
+                            <th style="padding: 1rem;">Department</th>
+                            <th style="padding: 1rem;">Total Attendance</th>
+                            <th style="padding: 1rem;">Last Punched</th>
+                            <th style="padding: 1rem;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-list">
+                        <!-- Content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Individual History Modal -->
+    <div id="history-modal" class="modal-backdrop" onclick="closeHistoryModal(event)">
+        <div class="modal-card" style="max-width: 700px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div>
+                    <h3 id="hist-student-name">Student History</h3>
+                    <p id="hist-student-id" style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">Roll No: --</p>
+                </div>
+                <button class="close-btn" onclick="document.getElementById('history-modal').classList.remove('active')">&times;</button>
+            </div>
+            <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                <table id="history-table" style="width: 100%;">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 1px solid var(--glass-border);">
+                            <th style="padding: 1rem;">Date</th>
+                            <th style="padding: 1rem;">Time</th>
+                            <th style="padding: 1rem;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-list">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+                <div id="history-empty" style="text-align: center; padding: 2rem; display: none; opacity: 0.5;">
+                    <i class="fas fa-history fa-3x" style="margin-bottom: 1rem;"></i>
+                    <p>No historical data available for this student.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const studentList = document.getElementById('student-list');
+        const historyModal = document.getElementById('history-modal');
+        const historyList = document.getElementById('history-list');
+        const searchInput = document.getElementById('student-search');
+
+        let allStudents = [];
+
+        async function fetchStudents() {
+            try {
+                const res = await fetch('/student_summary');
+                allStudents = await res.json();
+                renderStudents(allStudents);
+            } catch (err) {
+                studentList.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 3rem;">Failed to load student data</td></tr>';
+            }
+        }
+
+        function renderStudents(data) {
+            studentList.innerHTML = '';
+            data.forEach(student => {
+                const tr = document.createElement('tr');
+                tr.style.background = 'rgba(255,255,255,0.02)';
+                tr.innerHTML = `
+                    <td style="padding: 1.25rem; border-radius: 1rem 0 0 1rem; font-weight: 600;">${student.name}</td>
+                    <td style="padding: 1.25rem;"><code>${student.id}</code></td>
+                    <td style="padding: 1.25rem; color: var(--text-muted);">${student.department || 'N/A'}</td>
+                    <td style="padding: 1.25rem; font-weight: 700; color: var(--primary);">${student.total_punches}</td>
+                    <td style="padding: 1.25rem; font-size: 0.85rem; color: var(--text-muted);">${student.last_punch}</td>
+                    <td style="padding: 1.25rem; border-radius: 0 1rem 1rem 0;">
+                        <button class="btn-primary" onclick="viewHistory('${student.id}', '${student.name}')" style="padding: 0.5rem 1rem; font-size: 0.75rem;">View History</button>
+                    </td>
+                `;
+                studentList.appendChild(tr);
+            });
+        }
+
+        async function viewHistory(id, name) {
+            document.getElementById('hist-student-name').innerText = name + "'s History";
+            document.getElementById('hist-student-id').innerText = "Roll No: " + id;
+            historyList.innerHTML = '<tr><td colspan="3" style="text-align:center; padding: 2rem;">Loading history...</td></tr>';
+            historyModal.classList.add('active');
+
+            try {
+                const res = await fetch(`/student_history/${id}`);
+                const history = await res.json();
+                
+                historyList.innerHTML = "";
+                if (history.length === 0) {
+                    document.getElementById('history-empty').style.display = "block";
+                } else {
+                    document.getElementById('history-empty').style.display = "none";
+                    history.forEach(log => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td style="padding: 1rem;">${log.date}</td>
+                            <td style="padding: 1rem; font-weight:600; color: var(--primary);">${log.time}</td>
+                            <td style="padding: 1rem;"><span class="badge badge-present">${log.status}</span></td>
+                        `;
+                        historyList.appendChild(tr);
+                    });
+                }
+            } catch (err) {
+                historyList.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--danger);">Error loading history</td></tr>';
+            }
+        }
+
+        function closeHistoryModal(event) {
+            if (event.target === historyModal) {
+                historyModal.classList.remove('active');
+            }
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allStudents.filter(s => 
+                s.name.toLowerCase().includes(term) || s.id.toLowerCase().includes(term)
+            );
+            renderStudents(filtered);
+        });
+
+        fetchStudents();
+    </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+jinja2
+opencv-python
+torch
+torchvision
+facenet-pytorch
+numpy
+sqlalchemy
+scipy
+flask-cors
+python-multipart
+pandas
+openpyxl
+mediapipe

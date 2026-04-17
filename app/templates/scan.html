@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Terminal | VisionAI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="success-alert-container" id="success-overlay">
+        <div class="success-card">
+            <div style="width: 100px; height: 100px; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem; font-size: 3rem;">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1 id="res-status-title" style="font-size: 3.5rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -2px;">Marked Successfully!</h1>
+            <p id="res-status-subtitle" style="color: var(--text-muted); font-size: 1.25rem; margin-bottom: 2.5rem;">Identification Verified & Attendance Recorded</p>
+            
+            <div class="glass-card" style="display: flex; align-items: center; gap: 2rem; padding: 2rem; text-align: left; background: rgba(255,255,255,0.03);">
+                <div class="avatar" id="res-avatar" style="width: 80px; height: 80px; font-size: 2rem; background: linear-gradient(135deg, var(--primary), var(--secondary));">?</div>
+                <div>
+                    <div style="font-size: 0.9rem; color: var(--primary); font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">Student Profile</div>
+                    <h2 id="res-name" style="font-size: 2.2rem; margin: 0.2rem 0;">John Doe</h2>
+                    <div style="display: flex; gap: 2rem; margin-top: 0.5rem; font-size: 1.1rem; opacity: 0.7;">
+                        <span><i class="fas fa-id-card"></i> <span id="res-id">CS2023001</span></span>
+                        <span><i class="fas fa-clock"></i> <span id="res-time">10:45 AM</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeSuccess()" class="btn-primary" style="width: 100%; margin-top: 2rem; font-size: 1.25rem; padding: 1.25rem; text-transform: uppercase; letter-spacing: 2px;">
+                <i class="fas fa-arrow-right"></i> Next Scan
+            </button>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo">
+            <i class="fas fa-shield-halved"></i>
+            <span>VisionAI Terminal</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 2rem;">
+            <div id="live-clock" style="font-weight: 600; font-size: 1.1rem; color: var(--primary);">--:--:--</div>
+            <a href="/" class="btn-primary" style="padding: 0.6rem 1.2rem; font-size: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); text-decoration: none;">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container" style="padding-top: 4vh;">
+        <div class="terminal-layout">
+            <header style="text-align: center; margin-bottom: 1rem;">
+                <h1 style="font-size: 3rem; font-weight: 800; margin-bottom: 0.5rem;">Punch Your Attendance</h1>
+                <p style="color: var(--text-muted); font-size: 1.2rem;">Please face the camera directly for instant verification.</p>
+            </header>
+
+            <div class="video-wrapper" style="width: 800px; height: 500px; border: 2px solid var(--primary); box-shadow: 0 0 100px rgba(99, 102, 241, 0.3);">
+                <video id="webcam" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+                <canvas id="overlay" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></canvas>
+                
+                <div class="scanning-line" style="height: 6px; background: linear-gradient(to right, transparent, var(--primary), transparent);"></div>
+                
+                <div style="position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); display: flex; gap: 1rem;">
+                    <div class="badge" id="terminal-status" style="background: var(--glass); padding: 0.8rem 1.5rem; font-size: 1rem; border: 1px solid var(--glass-border); backdrop-filter: blur(10px);">
+                        <i class="fas fa-spinner fa-spin" style="margin-right: 0.5rem;"></i> Initializing Camera...
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 4rem; margin-top: 1rem; opacity: 0.6;">
+                <div style="text-align: center;">
+                    <i class="fas fa-bolt fa-2x" style="color: var(--primary); margin-bottom: 0.5rem;"></i>
+                    <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 800;">Instant Scan</div>
+                </div>
+                <div style="text-align: center;">
+                    <i class="fas fa-lock fa-2x" style="color: var(--secondary); margin-bottom: 0.5rem;"></i>
+                    <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 800;">Secure Log</div>
+                </div>
+                <div style="text-align: center;">
+                    <i class="fas fa-cloud-upload fa-2x" style="color: var(--success); margin-bottom: 0.5rem;"></i>
+                    <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 800;">Cloud Sync</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/scan.js"></script>
+</body>
+</html>

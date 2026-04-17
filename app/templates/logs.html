@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Logs | VisionAttendance AI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">
+            <i class="fas fa-shield-halved"></i>
+            <span>VisionAI Attendance</span>
+        </div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/register">Register</a>
+            <a href="/logs" class="active">Logs</a>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 1200px;">
+        <header style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <h1 style="font-size: 2.5rem; font-weight: 800;">System Logs</h1>
+                <p style="color: var(--text-muted);">Comprehensive historical records of all attendance events.</p>
+            </div>
+            <button id="export-btn" class="btn-primary" style="background: var(--secondary);">
+                <i class="fas fa-file-export" style="margin-right: 0.5rem;"></i> Export Report
+            </button>
+        </header>
+
+        <div class="glass-card">
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                <div style="flex: 1; position: relative;">
+                    <i class="fas fa-search" style="position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                    <input type="text" id="search" placeholder="Search by name or roll number..." style="width: 100%; padding: 1rem 1rem 1rem 3.5rem; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 1rem; color: #fff; outline:none;">
+                </div>
+                <input type="date" id="date-filter" style="width: 220px; padding: 1rem; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 1rem; color: #fff; outline:none;">
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: separate; border-spacing: 0 0.75rem;">
+                    <thead>
+                        <tr style="text-align: left; color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">
+                            <th style="padding: 1rem;">Student Details</th>
+                            <th style="padding: 1rem;">ID / Roll No</th>
+                            <th style="padding: 1rem;">Date</th>
+                            <th style="padding: 1rem;">Check-in Time</th>
+                            <th style="padding: 1rem;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logs-body">
+                        <!-- Content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const logsBody = document.getElementById('logs-body');
+        const searchInput = document.getElementById('search');
+        const dateFilter = document.getElementById('date-filter');
+        const exportBtn = document.getElementById('export-btn');
+
+        let allLogs = [];
+
+        async function fetchLogs() {
+            try {
+                const res = await fetch('/logs');
+                allLogs = await res.json();
+                applyFilters();
+            } catch (err) {
+                logsBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 4rem; opacity: 0.4;"><i class="fas fa-face-frown fa-3x"></i><br><br>Failed to retrieve logs.</td></tr>';
+            }
+        }
+
+        function renderLogs(data) {
+            logsBody.innerHTML = '';
+            
+            if (data.length === 0) {
+                logsBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 4rem; opacity: 0.4;"><i class="fas fa-folder-open fa-3x"></i><br><br>No records found.</td></tr>';
+                return;
+            }
+
+            data.forEach(log => {
+                const row = document.createElement('tr');
+                row.style.background = 'rgba(255,255,255,0.02)';
+                row.innerHTML = `
+                    <td style="padding: 1.25rem; border-radius: 1rem 0 0 1rem; display: flex; align-items: center; gap: 1rem;">
+                        <div class="avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">${log.name.charAt(0)}</div>
+                        <span style="font-weight: 600;">${log.name}</span>
+                    </td>
+                    <td style="padding: 1.25rem; color: var(--text-muted); font-family: monospace;">${log.student_id}</td>
+                    <td style="padding: 1.25rem;">${log.date}</td>
+                    <td style="padding: 1.25rem; font-weight: 600; color: var(--primary);">${log.time}</td>
+                    <td style="padding: 1.25rem; border-radius: 0 1rem 1rem 0;">
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success);"><i class="fas fa-check"></i> ${log.status}</span>
+                    </td>
+                `;
+                logsBody.appendChild(row);
+            });
+        }
+
+        function applyFilters() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const dateTerm = dateFilter.value;
+
+            const filtered = allLogs.filter(log => {
+                const matchesSearch = log.name.toLowerCase().includes(searchTerm) || log.student_id.toLowerCase().includes(searchTerm);
+                const matchesDate = dateTerm ? log.date === dateTerm : true;
+                return matchesSearch && matchesDate;
+            });
+
+            renderLogs(filtered);
+        }
+
+        searchInput.addEventListener('input', applyFilters);
+        dateFilter.addEventListener('change', applyFilters);
+
+        exportBtn.addEventListener('click', async () => {
+            exportBtn.disabled = true;
+            exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+            
+            try {
+                const res = await fetch('/export');
+                const data = await res.json();
+                alert(data.message);
+            } catch (err) { alert("Export failed"); }
+            finally {
+                exportBtn.disabled = false;
+                exportBtn.innerHTML = '<i class="fas fa-file-export"></i> Export Report';
+            }
+        });
+
+        dateFilter.value = new Date().toISOString().split('T')[0];
+        fetchLogs();
+    </script>
+</body>
+</html>
